@@ -28,6 +28,8 @@ const CUSTOM_PROPERTIES = [
 ];
 
 function json(statusCode, body) {
+  // Full response logging — visible in Netlify Functions logs.
+  console.log("[setup-properties] response", statusCode, JSON.stringify(body));
   return {
     statusCode,
     headers: { "Content-Type": "application/json" },

@@ -38,6 +38,8 @@ function corsHeaders(origin) {
 }
 
 function json(statusCode, body, origin) {
+  // Full response logging — visible in Netlify Functions logs.
+  console.log("[submit-contact] response", statusCode, JSON.stringify(body));
   return { statusCode, headers: corsHeaders(origin), body: JSON.stringify(body) };
 }
 
@@ -87,6 +89,8 @@ exports.handler = async (event) => {
     return json(400, { error: "Invalid request body" }, origin);
   }
 
+  console.log("[submit-contact] request", JSON.stringify(data));
+
   // Validate and trim all fields.
   const values = {};
   const missing = [];
@@ -131,10 +135,12 @@ exports.handler = async (event) => {
 
     if (res.ok) {
       const created = await res.json();
+      console.log("[submit-contact] hubspot create ok", res.status, JSON.stringify(created));
       return json(200, { ok: true, contactId: created.id }, origin);
     }
 
     const errBody = await res.json().catch(() => ({}));
+    console.log("[submit-contact] hubspot create failed", res.status, JSON.stringify(errBody));
 
     // A contact with this email already exists -> update it instead.
     if (res.status === 409) {
