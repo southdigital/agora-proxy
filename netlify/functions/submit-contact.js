@@ -64,7 +64,11 @@ exports.handler = async (event) => {
     return json(405, { error: "Method not allowed" }, origin);
   }
 
-  const token = process.env.HUBSPOT_PRIVATE_APP_TOKEN;
+  // Strip accidental wrapping quotes / whitespace pasted into the env value.
+  const token = (process.env.HUBSPOT_PRIVATE_APP_TOKEN || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .trim();
   if (!token) {
     console.error("Missing HUBSPOT_PRIVATE_APP_TOKEN env var");
     return json(500, { error: "Server is not configured" }, origin);

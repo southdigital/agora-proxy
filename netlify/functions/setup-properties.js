@@ -35,10 +35,33 @@ function json(statusCode, body) {
   };
 }
 
+// Strip accidental wrapping quotes and surrounding whitespace/newlines that
+// commonly sneak in when a token is pasted into a dashboard env field.
+function sanitizeToken(raw) {
+  if (!raw) return "";
+  return raw.trim().replace(/^['"]|['"]$/g, "").trim();
+}
+
 exports.handler = async (event) => {
-  const token = process.env.HUBSPOT_PRIVATE_APP_TOKEN;
+  const rawToken = process.env.HUBSPOT_PRIVATE_APP_TOKEN;
+  const token = sanitizeToken(rawToken);
   if (!token) {
     return json(500, { ok: false, error: "Missing HUBSPOT_PRIVATE_APP_TOKEN env var" });
+  }
+
+  // Safe diagnostics: /api/setup-properties?debug=1
+  // Reveals only length + a short prefix so we can spot a malformed value.
+  if ((event.queryStringParameters || {}).debug) {
+    return json(200, {
+      ok: true,
+      debug: {
+        rawLength: rawToken ? rawToken.length : 0,
+        sanitizedLength: token.length,
+        prefix: token.slice(0, 7),
+        startsWithPat: token.startsWith("pat-"),
+        hadWhitespaceOrQuotes: rawToken !== token,
+      },
+    });
   }
 
   // Optional shared-secret guard.
