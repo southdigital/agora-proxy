@@ -1,0 +1,13 @@
+{
+  "name": "agora-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Netlify function that pushes contact form submissions into HubSpot CRM",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "setup:hubspot": "node scripts/create-hubspot-properties.js",
+    "dev": "netlify dev"
+  }
+}

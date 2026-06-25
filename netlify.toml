@@ -1,0 +1,12 @@
+[build]
+  functions = "netlify/functions"
+  publish = "public"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Friendly URL: POST https://<site>/api/submit-contact
+[[redirects]]
+  from = "/api/submit-contact"
+  to = "/.netlify/functions/submit-contact"
+  status = 200

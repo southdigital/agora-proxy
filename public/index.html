@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Get in touch</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 520px; margin: 3rem auto; padding: 0 1rem; }
+      label { display: block; margin: 1rem 0 0.25rem; font-weight: 600; }
+      input, textarea { width: 100%; padding: 0.6rem; font-size: 1rem; box-sizing: border-box; }
+      button { margin-top: 1.5rem; padding: 0.7rem 1.4rem; font-size: 1rem; cursor: pointer; }
+      #status { margin-top: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Tell us about your team</h1>
+    <form id="contact-form">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" name="fullName" required />
+
+      <label for="company">Company</label>
+      <input id="company" name="company" required />
+
+      <label for="workEmail">Work Email</label>
+      <input id="workEmail" name="workEmail" type="email" required />
+
+      <label for="role">Your role</label>
+      <input id="role" name="role" required />
+
+      <label for="valueChain">Where do you sit in the value chain?</label>
+      <textarea id="valueChain" name="valueChain" rows="2" required></textarea>
+
+      <label for="topWorkflow">What workflow consumes the most operational time for your team?</label>
+      <textarea id="topWorkflow" name="topWorkflow" rows="3" required></textarea>
+
+      <button type="submit">Submit</button>
+    </form>
+    <p id="status"></p>
+
+    <script>
+      const form = document.getElementById("contact-form");
+      const status = document.getElementById("status");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        status.textContent = "Submitting…";
+        const payload = Object.fromEntries(new FormData(form).entries());
+
+        try {
+          const res = await fetch("/api/submit-contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const body = await res.json();
+          if (res.ok) {
+            status.textContent = "Thanks! We'll be in touch.";
+            form.reset();
+          } else {
+            status.textContent = body.error || "Something went wrong.";
+          }
+        } catch {
+          status.textContent = "Network error. Please try again.";
+        }
+      });
+    </script>
+  </body>
+</html>
