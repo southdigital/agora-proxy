@@ -10,3 +10,9 @@
   from = "/api/submit-contact"
   to = "/.netlify/functions/submit-contact"
   status = 200
+
+# One-time setup: GET https://<site>/api/setup-properties
+[[redirects]]
+  from = "/api/setup-properties"
+  to = "/.netlify/functions/setup-properties"
+  status = 200
